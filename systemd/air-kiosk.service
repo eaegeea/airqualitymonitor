@@ -1,0 +1,22 @@
+[Unit]
+Description=Air Monitor Kiosk
+After=air-monitor.service graphical.target
+Wants=graphical.target
+
+[Service]
+User=airquality
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/airquality/.Xauthority
+
+ExecStartPre=/bin/sleep 10
+ExecStartPre=/bin/bash -c 'DISPLAY=:0 XAUTHORITY=/home/airquality/.Xauthority xset s off || true'
+ExecStartPre=/bin/bash -c 'DISPLAY=:0 XAUTHORITY=/home/airquality/.Xauthority xset -dpms || true'
+ExecStartPre=/bin/bash -c 'DISPLAY=:0 XAUTHORITY=/home/airquality/.Xauthority xset s noblank || true'
+
+ExecStart=/bin/bash -c 'unclutter -idle 0 -root & /usr/bin/chromium --kiosk http://localhost:5000 --user-data-dir=/home/airquality/.config/chromium-kiosk --password-store=basic --no-first-run --disable-infobars --disable-session-crashed-bubble --window-size=800,480 --window-position=0,0'
+
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical.target
